@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Smart Budgeting Pro</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #eef2f7;
+    padding: 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+h2 {
+    margin-top: 0;
+}
+
+input, select, button {
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2563eb;
+}
+
+.progress {
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    height: 20px;
+}
+
+.progress-bar {
+    height: 20px;
+    background: #22c55e;
+    width: 0%;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    background: gold;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- INPUT -->
+    <div class="card">
+        <h2>💰 Tambah Pengeluaran</h2>
+        <input type="text" id="nama" placeholder="Contoh: Kopi">
+        <input type="number" id="jumlah" placeholder="Jumlah (Rp)">
+        <select id="kategori">
+            <option value="kopi">Kopi</option>
+            <option value="makanan">Makanan</option>
+            <option value="hiburan">Hiburan</option>
+            <option value="lainnya">Lainnya</option>
+        </select>
+        <button onclick="tambahData()">Tambah</button>
+    </div>
+
+    <!-- HARIAN -->
+    <div class="card">
+        <h2>📅 Total Hari Ini</h2>
+        <p id="totalHarian">Rp 0</p>
+    </div>
+
+    <!-- ANALISIS -->
+    <div class="card">
+        <h2>📊 Analisis Otomatis</h2>
+        <p id="analisis">Belum ada data</p>
+    </div>
+
+    <!-- SARAN -->
+    <div class="card">
+        <h2>💡 Saran Hemat</h2>
+        <p id="saran">Masukkan data dulu</p>
+    </div>
+
+    <!-- CHALLENGE -->
+    <div class="card">
+        <h2>🎯 Challenge Nabung</h2>
+        <p>Target: Rp 1.000.000</p>
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p id="progressText">0%</p>
+        <div id="badge"></div>
+    </div>
+
+</div>
+
+<script>
+let data = [];
+let target = 1000000;
+
+function tambahData() {
+    let nama = document.getElementById("nama").value;
+    let jumlah = parseInt(document.getElementById("jumlah").value);
+    let kategori = document.getElementById("kategori").value;
+
+    if (!nama || !jumlah) {
+        alert("Isi data dulu!");
+        return;
+    }
+
+    let today = new Date().toLocaleDateString();
+
+    data.push({nama, jumlah, kategori, tanggal: today});
+
+    render();
+}
+
+function render() {
+    let today = new Date().toLocaleDateString();
+
+    let totalHarian = 0;
+    let kopi = 0;
+    let hiburan = 0;
+
+    data.forEach(item => {
+        if (item.tanggal === today) {
+            totalHarian += item.jumlah;
+
+            if (item.kategori === "kopi") kopi += item.jumlah;
+            if (item.kategori === "hiburan") hiburan += item.jumlah;
+        }
+    });
+
+    document.getElementById("totalHarian").innerText = "Rp " + totalHarian;
+
+    // ANALISIS
+    let analisis = "";
+    if (totalHarian > 100000) {
+        analisis += "Pengeluaran hari ini cukup tinggi 🚨\n";
+    }
+    if (kopi > 30000) {
+        analisis += "Kamu cukup boros di kopi ☕\n";
+    }
+    if (hiburan > 50000) {
+        analisis += "Pengeluaran hiburan cukup besar 🎮\n";
+    }
+
+    if (analisis === "") analisis = "Pengeluaran kamu masih terkontrol 👍";
+
+    document.getElementById("analisis").innerText = analisis;
+
+    // SARAN
+    let saran = "";
+    if (kopi > 30000) {
+        saran += "- Kurangi beli kopi, coba bikin sendiri\n";
+    }
+    if (hiburan > 50000) {
+        saran += "- Batasi hiburan hari ini\n";
+    }
+    if (totalHarian > 100000) {
+        saran += "- Coba set limit harian Rp 100rb\n";
+    }
+
+    if (saran === "") saran = "Good job! Pertahankan 👍";
+
+    document.getElementById("saran").innerText = saran;
+
+    // CHALLENGE NABUNG (anggap 30% bisa ditabung)
+    let tabungan = totalHarian * 0.3;
+    let persen = Math.min((tabungan / target) * 100, 100);
+
+    document.getElementById("progressBar").style.width = persen + "%";
+    document.getElementById("progressText").innerText = persen.toFixed(0) + "%";
+
+    // BADGE
+    let badge = document.getElementById("badge");
+    if (persen >= 100) {
+        badge.innerHTML = '<div class="badge">🏆 Target Tercapai!</div>';
+    } else if (persen >= 50) {
+        badge.innerHTML = '<div class="badge">🔥 Setengah Jalan!</div>';
+    } else {
+        badge.innerHTML = '';
+    }
+}
+</script>
+
+</body>
+</html>
